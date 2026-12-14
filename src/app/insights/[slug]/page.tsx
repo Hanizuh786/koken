@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import BlogCard, { formatDate } from "@/components/BlogCard";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Faq from "@/components/Faq";
+import QuickQuestion from "@/components/QuickQuestion";
 import JsonLd from "@/components/JsonLd";
 import RichText, { plainText } from "@/components/RichText";
 import { blogAuthor, blogPosts, getBlogPost, getRelatedPosts, readingMinutes, sectionId, type BlogPost } from "@/data/blog";
@@ -143,6 +144,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           </div>
         </div>
       </article>
+      <section className="sectionPad">
+        <QuickQuestion topic={post.category.toLowerCase()} />
+      </section>
       <Faq items={post.faqs} title="Frequently asked questions" />
       <section className="sectionPad">
         <div className="contentCard blogAuthor">

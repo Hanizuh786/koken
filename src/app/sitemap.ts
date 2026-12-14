@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/faq", priority: 0.6 },
     { path: "/glossary", priority: 0.5 },
     { path: "/insights", priority: 0.8 },
+    { path: "/resources/hnb-oem-brief-template", priority: 0.7 },
   ];
   return [
     ...pages.map(({ path, priority }) => ({ url: absoluteUrl(path), lastModified, changeFrequency: "monthly" as const, priority })),

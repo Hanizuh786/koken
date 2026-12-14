@@ -29,7 +29,7 @@ export default function Page() {
           selection and bulk supply from our UAE base.
         </p>
       </CategoryHero>
-      <section className="sectionPad"><div className="sectionHead"><p className="eyebrow">What to include in your brief</p><h2>Bring the market requirements; we’ll structure the enquiry.</h2><p>Tell us your destination market, product category, projected volume, packaging direction and launch timetable. We’ll use that information to prepare a more relevant business response. Start by shortlisting flavours from the <Link href="/tobacco-sticks">tobacco stick</Link> and <Link href="/herbal-sticks">herbal stick</Link> ranges.</p></div>
+      <section className="sectionPad"><div className="sectionHead"><p className="eyebrow">What to include in your brief</p><h2>Bring the market requirements; we’ll structure the enquiry.</h2><p>Tell us your destination market, product category, projected volume, packaging direction and launch timetable. We’ll use that information to prepare a more relevant business response. Start by shortlisting flavours from the <Link href="/tobacco-sticks">tobacco stick</Link> and <Link href="/herbal-sticks">herbal stick</Link> ranges.</p><p>Not sure what to include? Copy the free <Link href="/resources/hnb-oem-brief-template">HNB OEM brief template</Link>. It lists the eight things we need, so you get a useful answer in one reply.</p></div>
         <div className="productGrid">
           {products.map((product) => (
             <ProductCard key={product.slug} product={product} />

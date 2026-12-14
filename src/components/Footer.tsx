@@ -37,6 +37,7 @@ export default function Footer() {
         <div>
           <h2>Business enquiries</h2>
           <Link href="/quote">Request manufacturing quote</Link>
+          <Link href="/resources/hnb-oem-brief-template">Free OEM brief template</Link>
           <a href={`mailto:${company.email}`}>{company.email}</a>
           <a href={company.whatsappUrl} target="_blank" rel="noopener noreferrer">{company.telephoneDisplay}</a>
           <a href={company.linkedin} target="_blank" rel="noopener noreferrer">

@@ -7,8 +7,20 @@ import { company } from "@/lib/site";
 
 const whatsappLink = (number: string, text: string) => `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 
+// Where the visitor came from. Saved with the lead so sales knows which page and channel brought it.
+function leadSource() {
+  const params = new URLSearchParams(window.location.search);
+  return {
+    page: `${window.location.pathname}${window.location.search}`,
+    referrer: document.referrer ? document.referrer.replace(/^https?:\/\//, "").split("/")[0] : "direct",
+    utmSource: params.get("utm_source") || "",
+    utmMedium: params.get("utm_medium") || "",
+    utmCampaign: params.get("utm_campaign") || "",
+  };
+}
+
 // Builds the WhatsApp message; *text* renders bold in WhatsApp.
-function buildMessage(fields: Record<string, string>, items: { name: string; categoryLabel: string; quantity: number }[]) {
+function buildMessage(fields: Record<string, string>, items: { name: string; categoryLabel: string; quantity: number }[], source?: Record<string, string>) {
   const line = (label: string, value: string) => `${label}: ${value || "Not provided"}`;
   const products = items.length
     ? items.map((item) => `- ${item.name} (${item.categoryLabel}), Qty/ref: ${item.quantity}`).join("\n")
@@ -30,6 +42,9 @@ function buildMessage(fields: Record<string, string>, items: { name: string; cat
     "",
     "*Message*",
     fields.message,
+    ...(source
+      ? ["", "*Lead source*", line("Page", source.page), line("Referrer", source.referrer), line("Campaign", [source.utmSource, source.utmMedium, source.utmCampaign].filter(Boolean).join(" / "))]
+      : []),
   ].join("\n");
 }
 
@@ -63,12 +78,13 @@ export default function QuoteForm() {
     const form = e.currentTarget;
     const fields = Object.fromEntries(Array.from(new FormData(form).entries()).map(([k, v]) => [k, String(v).trim()]));
     if (fields.website) return; // honeypot: bots fill the hidden field
-    const text = buildMessage(fields, items);
+    const source = leadSource();
+    const text = buildMessage(fields, items, source);
     // Must open synchronously inside the submit click, or browsers treat it as a blocked pop-up.
     setOpened([]);
     openWhatsApp(company.quoteWhatsApp[0].number, text);
     // Best-effort email copy in the background; the WhatsApp message is the primary channel.
-    fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...fields, lineItems: items }), keepalive: true }).catch(() => {});
+    fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...fields, lineItems: items, leadSource: source }), keepalive: true }).catch(() => {});
     trackEvent("generate_lead", { form: "quote", method: "whatsapp", items: items.length });
     setSentMessage(text);
     clear();

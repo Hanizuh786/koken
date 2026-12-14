@@ -5,6 +5,7 @@ import Analytics from "@/components/Analytics";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
+import MobileActionBar from "@/components/MobileActionBar";
 import { RfqProvider } from "@/components/RfqProvider";
 import { agentPaths } from "@/lib/agent";
 import { absoluteUrl, company, organizationId, siteUrl } from "@/lib/site";
@@ -134,6 +135,7 @@ export default function RootLayout({
           <Header />
           {children}
           <Footer />
+          <MobileActionBar />
         </RfqProvider>
         <Analytics />
       </body>
