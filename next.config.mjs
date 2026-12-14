@@ -34,6 +34,10 @@ const nextConfig = {
       { source: "/fiv5-senses", destination: "/tobacco-sticks", permanent: true },
       // Cloudflare email-obfuscation links left behind by the old site.
       { source: "/cdn-cgi/:path*", destination: "/contact", permanent: true },
+      // Old WordPress theme and plugin files (JS/CSS) that Google lists as 403.
+      { source: "/wp-content/:path*", destination: "/", permanent: true },
+      { source: "/wp-includes/:path*", destination: "/", permanent: true },
+      { source: "/wp-json/:path*", destination: "/", permanent: true },
       // Retired product pages that Google still lists as 404s.
       { source: "/products/yellow-tobacco-sticks", destination: "/tobacco-sticks", permanent: true },
       { source: "/products/bronzy-tobacco-sticks", destination: "/tobacco-sticks", permanent: true },
