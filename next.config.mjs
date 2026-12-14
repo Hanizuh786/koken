@@ -46,7 +46,26 @@ const nextConfig = {
     ];
   },
   async headers() {
+    // Machine-readable files (catalogue JSON, agent docs, generated images). Google
+    // crawls them and reports "Crawled - currently not indexed" because they are not
+    // pages. noindex keeps them readable by AI agents but out of the page index.
+    const machineFiles = [
+      "/sitemap.xml",
+      "/llms.txt",
+      "/llms-full.txt",
+      "/catalog.json",
+      "/openapi.json",
+      "/manifest.webmanifest",
+      "/insights/rss.xml",
+      "/.well-known/api-catalog",
+      "/opengraph-image",
+      "/twitter-image",
+    ];
     return [
+      ...machineFiles.map((source) => ({
+        source,
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      })),
       {
         source: "/:path*",
         headers: [
