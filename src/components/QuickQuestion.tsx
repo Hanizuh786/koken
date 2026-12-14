@@ -6,7 +6,13 @@ import { company } from "@/lib/site";
 const whatsappLink = (text: string) => `https://wa.me/${company.quoteWhatsApp[0].number}?text=${encodeURIComponent(text)}`;
 
 // Short lead form for guide pages: three fields, so a reader can ask without opening the full quote form.
-export default function QuickQuestion({ topic }: { topic: string }) {
+export default function QuickQuestion({
+  topic,
+  placeholder = "For example: what is the minimum order quantity, and how do samples work?",
+}: {
+  topic: string;
+  placeholder?: string;
+}) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [question, setQuestion] = useState("");
   const [name, setName] = useState("");
@@ -61,7 +67,7 @@ export default function QuickQuestion({ topic }: { topic: string }) {
         <input name="website" className="hideField" tabIndex={-1} autoComplete="off" aria-hidden="true" />
         <label>Your name<input name="fullName" autoComplete="name" required /></label>
         <label>Email<input type="email" name="email" autoComplete="email" required /></label>
-        <label className="quickAskWide">Your question<textarea name="message" rows={3} required placeholder={`For example: what is the MOQ for ${topic}?`} /></label>
+        <label className="quickAskWide">Your question<textarea name="message" rows={3} required placeholder={placeholder} /></label>
         <label className="consent quickAskWide"><input type="checkbox" name="consent" value="accepted" required />I confirm this is a lawful adult-market B2B enquiry.</label>
         <button type="submit" className="submitButton quickAskWide" disabled={state === "sending"}>{state === "sending" ? "Sending…" : "Send my question"}</button>
         {state === "error" && <p className="quickAskError quickAskWide" role="alert">Could not send. Email <a href={`mailto:${company.email}`}>{company.email}</a> or use <a href={whatsappLink("Hello KOKEN team, I have a question about your products.")} target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>}
