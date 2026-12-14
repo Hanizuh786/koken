@@ -303,9 +303,9 @@ export const manufacturingPosts: BlogPost[] = [
   },
   {
     slug: "how-to-choose-an-hnb-manufacturer",
-    title: "How to Choose an HNB Manufacturer: 10 Questions",
+    title: "HNB Manufacturer Checklist: 10 Questions to Ask",
     description:
-      "A practical checklist for importers and brand owners choosing a heat-not-burn manufacturer: licensing, capabilities, quality, OEM support and logistics.",
+      "How to choose an HNB manufacturer: licence, in-house granules, QC, OEM support and export proof. 10 questions for importers and brand owners.",
     category: "Manufacturing",
     published: "2026-05-04",
     keywords: ["HNB manufacturer", "choose heated tobacco manufacturer", "HNB supplier checklist", "OEM HNB manufacturer"],

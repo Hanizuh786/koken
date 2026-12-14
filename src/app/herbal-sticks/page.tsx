@@ -6,10 +6,11 @@ import { getProductsByCategory } from "@/data/products";
 import { herbalFaqs } from "@/data/faqs";
 import { pageMeta } from "@/lib/site";
 export const metadata = pageMeta({
-  title: "Tobacco-Free Herbal HNB Sticks Manufacturer",
+  // "Herbal heat sticks" is the spelling buyers use in search (Search Console), so keep it in the title.
+  title: "Herbal Heat Sticks Supplier: 8 Nicotine-Free Flavours",
   description:
     // Peppermint hidden for now, so the range is 8 flavours.
-    "8 tobacco-free, nicotine-free herbal HNB stick flavours made in the UAE by KOKEN. Bulk supply, OEM and private-label programmes for global B2B buyers.",
+    "KOKEN makes 8 tobacco-free, nicotine-free herbal heat sticks in the UAE for bulk supply, OEM and private label. See the flavours and ask for a quote.",
   path: "/herbal-sticks",
 });
 export default function Page() {

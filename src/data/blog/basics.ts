@@ -3,9 +3,9 @@ import type { BlogPost } from "./types";
 export const basicsPosts: BlogPost[] = [
   {
     slug: "what-is-heat-not-burn-hnb",
-    title: "What Is Heat-Not-Burn (HNB)? A Plain-English Guide",
+    title: "What Is HNB? Heat-Not-Burn Explained for Buyers",
     description:
-      "Heat-not-burn (HNB) explained: how heated sticks and devices work, what the stick contains, and how tobacco and herbal HNB products differ.",
+      "HNB meaning, how a heat-not-burn device and stick work, what is inside a stick, and how tobacco and herbal heat sticks differ. A buyer guide.",
     category: "HNB basics",
     published: "2026-01-12",
     updated: "2026-10-20",
@@ -200,9 +200,9 @@ export const basicsPosts: BlogPost[] = [
   },
   {
     slug: "what-are-herbal-hnb-sticks",
-    title: "Herbal HNB Sticks: What They Are and Who Buys Them",
+    title: "Herbal Heat Sticks: Tobacco-Free, Nicotine-Free HNB",
     description:
-      "Herbal heat-not-burn sticks explained: tobacco-free, nicotine-free consumables for HNB devices. Ingredients, flavours and why distributors add them.",
+      "What herbal heat sticks are: tobacco-free, nicotine-free HNB consumables, the 8 KOKEN flavours, who buys them and how they fit a device.",
     category: "Products & flavours",
     published: "2026-02-09",
     keywords: ["herbal HNB sticks", "tobacco-free heated sticks", "nicotine-free heat sticks", "herbal heat not burn"],

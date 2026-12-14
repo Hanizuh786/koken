@@ -174,9 +174,9 @@ export const marketPosts: BlogPost[] = [
   },
   {
     slug: "how-to-become-an-hnb-distributor",
-    title: "How to Become an HNB Distributor: The Roadmap",
+    title: "How to Become an HNB Distributor: 6 Clear Steps",
     description:
-      "A roadmap for importers and wholesalers entering the heat-not-burn category: market research, licensing, supplier selection, range and retail support.",
+      "A step-by-step roadmap to become an HNB distributor: market research, import licences, supplier choice, range, logistics and retail support.",
     category: "Market entry",
     published: "2026-05-25",
     keywords: ["HNB distributor", "heated tobacco distributor", "become HNB wholesaler", "HNB importer"],
@@ -258,9 +258,9 @@ export const marketPosts: BlogPost[] = [
   },
   {
     slug: "building-an-hnb-product-range",
-    title: "Building an HNB Product Range: Tobacco and Herbal",
+    title: "Tobacco and Herbal HNB Range: How to Pick Flavours",
     description:
-      "How to plan a heat-not-burn product range: choosing flavours across families, balancing tobacco and herbal SKUs, and adding devices.",
+      "How to build an HNB range: flavour families, how many herbal SKUs to add, balancing tobacco and tobacco-free lines, and matching devices.",
     category: "Products & flavours",
     published: "2026-06-22",
     keywords: ["HNB product range", "heated tobacco range planning", "HNB SKU planning", "tobacco and herbal sticks"],
