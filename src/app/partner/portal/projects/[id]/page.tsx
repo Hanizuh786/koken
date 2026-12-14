@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
-import { db } from "@/lib/db";
 import { isVerified, requireUser } from "@/lib/auth";
+import { projectForOrganization } from "@/lib/tenant";
 import { PROJECT_STATUS_LABELS, isStaff } from "@/lib/rbac";
 import HubShell from "@/components/hub/HubShell";
 import ProjectWizard from "@/components/hub/ProjectWizard";
@@ -18,10 +18,7 @@ export default async function ProjectPage({ params, searchParams }: { params: { 
   if (!isVerified(user) || !user.organizationId) redirect("/partner/verification");
 
   // Tenant scope in the query itself: an id from another company returns nothing.
-  const project = await db.oEMProject.findFirst({
-    where: { id: params.id, organizationId: user.organizationId },
-    include: { milestones: { orderBy: { createdAt: "asc" } } },
-  });
+  const project = await projectForOrganization(params.id, user.organizationId);
   if (!project) notFound();
 
   const services = JSON.parse(project.services) as string[];

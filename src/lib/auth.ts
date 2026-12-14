@@ -4,19 +4,22 @@ import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
 import { can, isStaff, type Permission } from "./rbac";
+import { isDemoEmail } from "./demo-accounts";
 
 // Session: a signed, HTTP-only cookie. The signature uses HMAC-SHA256 with AUTH_SECRET.
-// AUTH_SECRET must be set in production; the dev fallback is refused when NODE_ENV=production.
+// AUTH_SECRET must be set in production. Development gets a random per-process value, so no
+// secret is ever stored in the repository.
 const COOKIE = "koken_hub_session";
 const MAX_AGE = 60 * 60 * 8; // 8 hours
 
+let devSecret: string | null = null;
+
 function secret(): string {
   const value = process.env.AUTH_SECRET;
-  if (!value) {
-    if (process.env.NODE_ENV === "production") throw new Error("AUTH_SECRET is not set");
-    return "dev-only-secret-do-not-use-in-production";
-  }
-  return value;
+  if (value && value.trim().length >= 16) return value;
+  if (process.env.NODE_ENV === "production") throw new Error("AUTH_SECRET is not set, or it is shorter than 16 characters");
+  devSecret ??= crypto.randomBytes(32).toString("hex");
+  return devSecret;
 }
 
 export type Session = { userId: string; organizationId: string | null; roles: string[]; exp: number };
@@ -84,6 +87,8 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     include: { roles: { include: { role: true } }, organization: true },
   });
   if (!user || !user.isActive) return null;
+  // A demo session that outlives the switch to production is dead too.
+  if (isDemoEmail(user.email) && process.env.NODE_ENV === "production" && process.env.ALLOW_DEMO_LOGINS !== "true") return null;
   return {
     id: user.id,
     email: user.email,

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
 import { isVerified, requireUser } from "@/lib/auth";
+import { documentsForOrganization } from "@/lib/tenant";
 import { isStaff } from "@/lib/rbac";
 import HubShell from "@/components/hub/HubShell";
 import { Card, Empty } from "@/components/hub/ui";
@@ -12,19 +12,9 @@ export default async function DocumentsPage() {
   if (isStaff(user.roles)) redirect("/partner/admin/content");
   if (!isVerified(user) || !user.organizationId) redirect("/partner/verification");
 
-  // Access rule is in the query: approved documents at PUBLIC, VERIFIED, or PARTNER with a grant
-  // for this organization. INTERNAL documents are never returned to a partner.
-  const documents = await db.document.findMany({
-    where: {
-      isApproved: true,
-      OR: [
-        { accessLevel: { in: ["PUBLIC", "VERIFIED"] } },
-        { accessLevel: "PARTNER", grants: { some: { organizationId: user.organizationId } } },
-      ],
-    },
-    include: { versions: { orderBy: { version: "desc" }, take: 1 } },
-    orderBy: { updatedAt: "desc" },
-  });
+  // Access rule is in the shared query: approved documents at PUBLIC, VERIFIED, or PARTNER with a
+  // grant for this organization. INTERNAL documents are never returned to a partner.
+  const documents = await documentsForOrganization(user.organizationId);
 
   return (
     <HubShell user={user} eyebrow="Quality and compliance" title="Your document library">

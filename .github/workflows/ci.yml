@@ -10,10 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: file:./ci.db
-      AUTH_SECRET: ci-only-secret-not-used-anywhere-real
       STORAGE_DIR: ./var/uploads
     steps:
       - uses: actions/checkout@v4
+      # A throwaway secret for this run only. No secret value is stored in the repository.
+      - run: echo "AUTH_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: 22

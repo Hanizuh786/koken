@@ -13,10 +13,13 @@ npx prisma generate
 npm run db:push        # creates prisma/dev.db (SQLite)
 npm run db:seed        # synthetic demo data, clearly labelled DEMO
 npm run dev            # http://localhost:3000/partner
-npm test               # 20 unit tests
+npm test               # 27 tests, including a database-backed isolation test
 ```
 
-Seed logins (set `SEED_PASSWORD` to set their password):
+Set `SEED_PASSWORD` before `npm run db:seed` to choose the demo password. If you do not, the seed
+makes a random password and prints it once. No password is stored in the repository.
+
+Seed logins (the password is the `SEED_PASSWORD` value):
 
 | Email | Role | Use it to see |
 |---|---|---|
@@ -27,6 +30,36 @@ Seed logins (set `SEED_PASSWORD` to set their password):
 
 **All seeded records are synthetic and labelled DEMO.** Delete them before any real use:
 `npx prisma db push --force-reset` then create the first admin (see `docs/ADMIN_GUIDE.md`).
+
+## Test the real sign-up and sign-in flow
+
+`scripts/e2e-partner-flows.mjs` uses the running app and the forms in the browser. It reads the
+server-action id from each page, posts the fields, and keeps the cookies the server sets. No
+session is made by hand. It checks 25 steps: registration, the verification wall, a wrong password,
+a correct password, staff approval of the company, organization isolation of a project and a
+granted document, and sign out.
+
+```bash
+npm run build
+SEED_PASSWORD=your-demo-password npx next start -p 3123 &
+SEED_PASSWORD=your-demo-password npm run test:e2e
+```
+
+`tests/tenant-isolation.test.ts` is the database test: two companies, one project each, one
+partner-only document granted to the first company. It calls the same queries the pages use, so a
+query that loses its organization scope fails the test. It needs `npm run db:push` first.
+
+## Demo logins cannot reach production
+
+Three separate rules stop the seed accounts on a live site:
+
+1. `prisma/seed.ts` refuses to run when `NODE_ENV=production` or when `DATABASE_URL` is not a local
+   `file:` database.
+2. `src/lib/demo-accounts.ts` refuses a login for an address at `koken.local` or `demo.local` when
+   `NODE_ENV=production`, and drops such a session. `ALLOW_DEMO_LOGINS=true` is the only switch,
+   and only for a local test of a production build.
+3. `npm run check:production` reports a weak `AUTH_SECRET`, demo accounts still in the database,
+   and DEMO organization records. Run it on the server before launch and after any import.
 
 ## What is built and working
 

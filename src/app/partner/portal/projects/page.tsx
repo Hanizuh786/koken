@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
 import { isVerified, requireUser } from "@/lib/auth";
+import { projectsForOrganization } from "@/lib/tenant";
 import { PROJECT_STATUS_LABELS, isStaff } from "@/lib/rbac";
 import HubShell from "@/components/hub/HubShell";
 import { Empty, Status } from "@/components/hub/ui";
@@ -13,7 +13,7 @@ export default async function ProjectsPage() {
   if (isStaff(user.roles)) redirect("/partner/admin/work");
   if (!isVerified(user) || !user.organizationId) redirect("/partner/verification");
 
-  const projects = await db.oEMProject.findMany({ where: { organizationId: user.organizationId }, orderBy: { updatedAt: "desc" } });
+  const projects = await projectsForOrganization(user.organizationId);
 
   return (
     <HubShell user={user} eyebrow="OEM projects" title="Your project briefs">

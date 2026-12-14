@@ -6,6 +6,7 @@ import { clearSessionCookie, getCurrentUser, hashPassword, recordFailedLogin, re
 import { loginSchema, registerSchema, verificationSchema } from "@/lib/validation";
 import { rateLimit, resetRateLimit } from "@/lib/ratelimit";
 import { logAudit } from "@/lib/audit";
+import { DEMO_LOGIN_DISABLED, demoLoginBlocked } from "@/lib/demo-accounts";
 
 const back = (path: string, message: string) => `${path}?error=${encodeURIComponent(message)}`;
 
@@ -59,6 +60,9 @@ export async function registerAction(formData: FormData) {
 export async function loginAction(formData: FormData) {
   const parsed = loginSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) redirect(back("/partner/login", "Enter a valid email and password."));
+
+  // Seeded demo logins stop working on a production deployment.
+  if (demoLoginBlocked(parsed.data.email)) redirect(back("/partner/login", DEMO_LOGIN_DISABLED));
 
   const key = `login:${parsed.data.email}`;
   const limit = rateLimit(key, 8, 10 * 60 * 1000);

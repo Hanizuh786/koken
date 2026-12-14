@@ -23,6 +23,9 @@ public/images/products/herbal/
 public/images/products/tobacco_thumbnail/
 
 # Partner Hub
-prisma/dev.db
-prisma/dev.db-journal
+prisma/*.db
+prisma/*.db-journal
 var/uploads/
+var/e2e-uploads/
+.env.*
+!.env.example

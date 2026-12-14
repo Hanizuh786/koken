@@ -72,5 +72,7 @@ missing number can never be mistaken for a real one.
 1. Replace every DEMO record: capabilities, device, compatibility record, knowledge entries,
    document and the seed organizations.
 2. Set a strong `AUTH_SECRET`.
-3. Create the first real admin and delete the seed users.
-4. Move to PostgreSQL and take a backup.
+3. Create the first real admin and delete the seed users. Demo logins stop working by themselves
+   when `NODE_ENV=production`, but the accounts must still be deleted.
+4. Run `NODE_ENV=production npm run check:production` and get "Production preflight passed."
+5. Move to PostgreSQL and take a backup.

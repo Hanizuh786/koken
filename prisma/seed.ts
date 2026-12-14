@@ -5,11 +5,26 @@
  * Run: npm run db:push && npm run db:seed
  * Logins are printed at the end and also listed in docs/USER_GUIDE.md.
  */
+import crypto from "crypto";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { writeDevFile } from "../src/lib/storage";
 
 const db = new PrismaClient();
+
+// This script creates demo logins. It must never touch a live database.
+function assertDevelopmentDatabase() {
+  const url = process.env.DATABASE_URL ?? "";
+  const problems: string[] = [];
+  if (process.env.NODE_ENV === "production") problems.push("NODE_ENV is production");
+  if (!url.startsWith("file:")) problems.push(`DATABASE_URL is not a local SQLite file (${url || "not set"})`);
+  if (problems.length > 0) {
+    console.error("Refusing to seed. This script writes demo logins and demo records only.");
+    for (const problem of problems) console.error(`  - ${problem}`);
+    console.error("Use scripts/create-admin.ts for a real installation.");
+    process.exit(1);
+  }
+}
 
 const ROLE_ROWS = [
   ["SUPER_ADMIN", "Super admin"],
@@ -22,6 +37,8 @@ const ROLE_ROWS = [
 ] as const;
 
 async function main() {
+  assertDevelopmentDatabase();
+
   for (const [key, label] of ROLE_ROWS) {
     await db.role.upsert({ where: { key }, update: { label }, create: { key, label } });
   }
@@ -79,7 +96,9 @@ async function main() {
     },
   });
 
-  const password = process.env.SEED_PASSWORD || "";
+  // No password literal in the repository. A fixed one comes from SEED_PASSWORD; otherwise a
+  // random password is made for this run and printed once below.
+  const password = process.env.SEED_PASSWORD || `${crypto.randomBytes(12).toString("base64url")}aA1`;
   const hash = await bcrypt.hash(password, 12);
   const adminRole = await role("SUPER_ADMIN");
   const engineerRole = await role("ENGINEERING_MANAGER");

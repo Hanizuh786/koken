@@ -5,7 +5,8 @@ services:
       - "3000:3000"
     environment:
       DATABASE_URL: file:/data/prod.db
-      AUTH_SECRET: ${AUTH_SECRET:-change-me-before-any-real-use-32-chars}
+      # No default: the container refuses to start without a real secret.
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET to a random value of 32 or more characters}
       STORAGE_DIR: /data/uploads
     volumes:
       - hub-data:/data

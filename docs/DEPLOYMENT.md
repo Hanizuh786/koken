@@ -9,14 +9,16 @@ storage folder.
 | Name | Required | Meaning |
 |---|---|---|
 | `DATABASE_URL` | Yes | `file:/path/to/prod.db` for SQLite, or a PostgreSQL URL |
-| `AUTH_SECRET` | Yes | 32+ random characters. Sessions break without it |
+| `AUTH_SECRET` | Yes | 32+ random characters. The app refuses to start in production without it |
 | `STORAGE_DIR` | Yes | Writable folder outside the web root, for document files |
-| `SEED_PASSWORD` | No | Password for the seed script only |
+| `SEED_PASSWORD` | No | Password for the seed script only. The seed refuses to run in production |
+| `ALLOW_DEMO_LOGINS` | No | Leave unset in production. `true` turns the demo logins back on, for a local test only |
 | `SMTP_*` | No | Used by the existing quote form, not the hub |
 | `AZURE_OPENAI_ENDPOINT` / `_KEY` / `_DEPLOYMENT` | No | Switches the assistant to Azure OpenAI |
 | `DYNAMICS_WEBHOOK_URL` | No | Forwards leads to Dynamics 365 |
 
-Copy `docs/env.partner-hub.example` to `.env` and fill the values. Never commit `.env`.
+Copy `docs/env.partner-hub.example` to `.env` and fill the values. Never commit `.env`. If a secret
+ever reached a commit or a chat message, make a new one and replace it; do not reuse it.
 
 ## 2. First deploy
 
@@ -28,13 +30,20 @@ npm run build
 npm start
 ```
 
-If the database starts empty, create the first admin:
+If the database starts empty, create the first admin. Do not run the seed here: it writes demo
+logins and it refuses to run in production.
 
 ```bash
 npx tsx scripts/create-admin.ts you@koken-inc.cn "Your Name"
 ```
 
 (The script prints a one-time password. Change it at first sign-in.)
+
+Then run the preflight on the server. It must print "Production preflight passed.":
+
+```bash
+NODE_ENV=production npm run check:production
+```
 
 ## 3. Production database
 
@@ -56,8 +65,10 @@ only through `/api/partner/documents/:id/download`, which checks access and reco
 ## 5. Docker
 
 ```bash
-docker compose up --build
+AUTH_SECRET=$(openssl rand -hex 32) docker compose up --build
 ```
+
+The compose file has no default secret. Without `AUTH_SECRET` the container stops, on purpose.
 
 `docker-compose.yml` mounts a volume for the database and the uploads folder, so both survive a
 recreate.
