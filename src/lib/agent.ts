@@ -71,7 +71,7 @@ export const buildCatalog = () => ({
     address: `${company.address.streetAddress}, ${company.address.addressLocality}, ${company.address.countryName}`,
   },
   howToRequestAQuote: {
-    deepLink: `${absoluteUrl(agentPaths.quote)}?add={slug,slug}&qty={quantity}&fullName=...&companyName=...`,
+    deepLinkTemplate: `${absoluteUrl(agentPaths.quote)}?add={slug,slug}&qty={quantity}&fullName=...&companyName=...`,
     deepLinkNote: "Adds the products to the buyer's quote list and prefills the form; the buyer reviews and confirms the 18+ B2B declaration before sending.",
     api: `POST ${absoluteUrl(agentPaths.contactApi)}`,
     apiSpec: absoluteUrl(agentPaths.openapi),

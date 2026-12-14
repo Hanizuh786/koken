@@ -24,6 +24,21 @@ const nextConfig = {
       { source: "/products/peppermint-herbal-sticks", destination: "/herbal-sticks", permanent: false },
       // Lemon herbal sticks were discontinued (replaced by Lime); keep old links landing on the range.
       { source: "/products/lemon-herbal-sticks", destination: "/herbal-sticks", permanent: true },
+      // Old WordPress URLs that Google still crawls and reports as 404s (Search Console
+      // page indexing report, 14 Dec 2026). Each one points to the closest live page.
+      { source: "/contact-us", destination: "/contact", permanent: true },
+      { source: "/product-category", destination: "/tobacco-sticks", permanent: true },
+      { source: "/product-category/:path*", destination: "/tobacco-sticks", permanent: true },
+      { source: "/heating-technology", destination: "/insights/what-is-heat-not-burn-hnb", permanent: true },
+      { source: "/bestheated", destination: "/insights/heated-tobacco-vs-cigarettes-vs-e-cigarettes", permanent: true },
+      { source: "/fiv5-senses", destination: "/tobacco-sticks", permanent: true },
+      // Cloudflare email-obfuscation links left behind by the old site.
+      { source: "/cdn-cgi/:path*", destination: "/contact", permanent: true },
+      // Retired product pages that Google still lists as 404s.
+      { source: "/products/yellow-tobacco-sticks", destination: "/tobacco-sticks", permanent: true },
+      { source: "/products/bronzy-tobacco-sticks", destination: "/tobacco-sticks", permanent: true },
+      { source: "/products/green-tobacco-sticks", destination: "/tobacco-sticks", permanent: true },
+      { source: "/products/tomentose-pummelo-peel-herbal-sticks", destination: "/herbal-sticks", permanent: true },
     ];
   },
   async headers() {

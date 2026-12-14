@@ -95,7 +95,7 @@ const organizationSchema = {
   potentialAction: {
     "@type": "QuoteAction",
     name: "Request a B2B quote",
-    target: { "@type": "EntryPoint", urlTemplate: `${absoluteUrl(agentPaths.quote)}?add={product_slugs}`, actionPlatform: "https://schema.org/DesktopWebPlatform" },
+    target: { "@type": "EntryPoint", urlTemplate: absoluteUrl(agentPaths.quote), actionPlatform: "https://schema.org/DesktopWebPlatform" },
   },
 };
 
