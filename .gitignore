@@ -21,3 +21,8 @@ harvey/
 # Source artwork; the site serves the optimised koken-*.webp/.jpg files
 public/images/products/herbal/
 public/images/products/tobacco_thumbnail/
+
+# Partner Hub
+prisma/dev.db
+prisma/dev.db-journal
+var/uploads/

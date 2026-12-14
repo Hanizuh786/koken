@@ -1,0 +1,478 @@
+// HNB Partner Hub — production data model.
+// Local development runs on SQLite (one file, no server). Production uses PostgreSQL:
+// switch the provider below and run `prisma migrate deploy`. See docs/ARCHITECTURE.md §7.
+// Status and access fields are plain strings so the same schema runs on both providers.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id                  String    @id @default(cuid())
+  name                String
+  registrationNumber  String?
+  country             String
+  website             String?
+  industry            String?
+  legalContactName    String?
+  legalContactEmail   String?
+  verificationStatus  String    @default("PENDING") // PENDING | UNDER_REVIEW | VERIFIED | REJECTED | SUSPENDED
+  verificationNote    String?
+  verifiedAt          DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  users             User[]
+  projects          OEMProject[]
+  documents         Document[]
+  documentGrants    DocumentAccessGrant[]
+  downloads         DocumentDownload[]
+  inquiries         Inquiry[]
+  meetings          MeetingRequest[]
+  estimates         CapacityEstimate[]
+  conversations     AIConversation[]
+  checks            CompatibilityCheck[]
+
+  @@index([verificationStatus])
+}
+
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  passwordHash   String
+  name           String
+  jobTitle       String?
+  phone          String?
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  isActive       Boolean   @default(true)
+  mfaEnabled     Boolean   @default(false)
+  mfaSecret      String?
+  failedLogins   Int       @default(0)
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  roles              UserRole[]
+  reviewedCapabilities ManufacturingCapability[] @relation("CapabilityReviewer")
+  reviewedCompat       CompatibilityRecord[]      @relation("CompatibilityApprover")
+  checks               CompatibilityCheck[]
+  projects             OEMProject[]
+  conversations        AIConversation[]
+  aiMessages           AIMessage[]
+  inquiries            Inquiry[]              @relation("InquiryAuthor")
+  assignedInquiries     Inquiry[]              @relation("InquiryAssignee")
+  assignmentsMade       InquiryAssignment[]    @relation("AssignmentActor")
+  assignmentsReceived   InquiryAssignment[]    @relation("AssignmentTarget")
+  meetings             MeetingRequest[]
+  notifications        Notification[]
+  downloads            DocumentDownload[]
+  grantsMade           DocumentAccessGrant[]  @relation("GrantActor")
+  uploads              DocumentVersion[]      @relation("Uploader")
+  approvals            DocumentVersion[]      @relation("DocumentApprover")
+  knowledgeApprovals   KnowledgeSource[]      @relation("KnowledgeApprover")
+  audits               AuditLog[]
+}
+
+model Role {
+  id          String  @id @default(cuid())
+  key         String  @unique
+  label       String
+  description String?
+  userRoles   UserRole[]
+}
+
+model UserRole {
+  id     String @id @default(cuid())
+  userId String
+  roleId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+  @@index([roleId])
+}
+
+model ManufacturingCapability {
+  id                 String    @id @default(cuid())
+  name               String
+  category           String
+  description        String
+  applicableStandards String?
+  documentNote       String?
+  verificationStatus String    @default("DRAFT") // DRAFT | IN_REVIEW | APPROVED | ARCHIVED
+  isPublished        Boolean   @default(false)
+  reviewedById       String?
+  reviewedBy         User?     @relation("CapabilityReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt         DateTime?
+  lastReviewAt       DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  documents CapabilityDocument[]
+
+  @@index([verificationStatus, isPublished])
+}
+
+model CapabilityDocument {
+  id           String   @id @default(cuid())
+  capabilityId String
+  capability   ManufacturingCapability @relation(fields: [capabilityId], references: [id], onDelete: Cascade)
+  title        String
+  reference    String?
+  createdAt    DateTime @default(now())
+}
+
+model DeviceModel {
+  id               String @id @default(cuid())
+  manufacturer     String
+  model            String
+  heatingTechnology String?
+  createdAt        DateTime @default(now())
+
+  records CompatibilityRecord[]
+
+  @@unique([manufacturer, model])
+}
+
+model CompatibilityRecord {
+  id              String    @id @default(cuid())
+  deviceId        String
+  device          DeviceModel @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  stickType       String
+  status          String // COMPATIBLE | INCOMPATIBLE
+  stickLengthMm   Float?
+  toleranceMm     Float?
+  limitations     String?
+  approvedById    String?
+  approvedBy      User?     @relation("CompatibilityApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedAt      DateTime?
+  lastValidatedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  evidence CompatibilityEvidence[]
+  checks   CompatibilityCheck[]
+
+  @@index([deviceId, status])
+}
+
+model CompatibilityEvidence {
+  id        String   @id @default(cuid())
+  recordId  String
+  record    CompatibilityRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  title     String
+  reference String?
+  issuedBy  String?
+  issuedAt  DateTime?
+  approved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model CompatibilityCheck {
+  id                 String   @id @default(cuid())
+  organizationId     String
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceManufacturer String
+  deviceModel        String
+  heatingTechnology  String?
+  stickLengthMm      Float?
+  diameterMm         Float?
+  notes              String?
+  result             String
+  reasons            String // JSON array of plain reasons
+  recordId           String?
+  record             CompatibilityRecord? @relation(fields: [recordId], references: [id], onDelete: SetNull)
+  createdAt          DateTime @default(now())
+
+  @@index([organizationId, createdAt])
+}
+
+model OEMProject {
+  id                 String   @id @default(cuid())
+  reference          String   @unique
+  organizationId     String
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdById        String
+  createdBy          User     @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  category           String
+  services           String // JSON array
+  targetJurisdiction String
+  estimatedAnnualVolume Int?
+  timeline           String?
+  regulatoryNotes    String?
+  contactName        String?
+  contactRole        String?
+  notes              String?
+  status             String   @default("DRAFT") // DRAFT | SUBMITTED | BUSINESS_VERIFICATION | TECHNICAL_REVIEW | COMPLIANCE_REVIEW | COMMERCIAL_REVIEW | APPROVED | CLOSED
+  submittedAt        DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  milestones   ProjectMilestone[]
+  requirements ProjectRequirement[]
+
+  @@index([organizationId, status])
+}
+
+model ProjectRequirement {
+  id        String @id @default(cuid())
+  projectId String
+  project   OEMProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  label     String
+  value     String
+}
+
+model ProjectMilestone {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     OEMProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  status      String   @default("PENDING") // PENDING | IN_PROGRESS | DONE
+  dueAt       DateTime?
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+
+  @@index([projectId])
+}
+
+model CapacityConfiguration {
+  id                 String   @id @default(cuid())
+  name               String
+  lines              Int
+  unitsPerLinePerDay Int
+  efficiencyPct      Int
+  workingDaysPerWeek Int      @default(6)
+  maintenanceDays    Int      @default(0)
+  inspectionDays     Int      @default(0)
+  isActive           Boolean  @default(false)
+  updatedById        String?
+  updatedAt          DateTime @updatedAt
+  createdAt          DateTime @default(now())
+
+  estimates CapacityEstimate[]
+}
+
+model CapacityEstimate {
+  id              String   @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  configurationId String
+  configuration   CapacityConfiguration @relation(fields: [configurationId], references: [id], onDelete: Cascade)
+  volume          Int
+  productionDays  Int
+  calendarDays    Int
+  utilizationPct  Float
+  assumptions     String
+  createdAt       DateTime @default(now())
+
+  @@index([organizationId, createdAt])
+}
+
+model Document {
+  id          String   @id @default(cuid())
+  title       String
+  category    String
+  accessLevel String   @default("VERIFIED") // PUBLIC | VERIFIED | PARTNER | INTERNAL
+  ownerOrgId  String?
+  ownerOrg    Organization? @relation(fields: [ownerOrgId], references: [id], onDelete: SetNull)
+  isApproved  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  versions DocumentVersion[]
+  grants   DocumentAccessGrant[]
+  downloads DocumentDownload[]
+
+  @@index([accessLevel, isApproved])
+}
+
+model DocumentVersion {
+  id          String   @id @default(cuid())
+  documentId  String
+  document    Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  version     Int
+  fileName    String
+  mimeType    String
+  sizeBytes   Int
+  storageKey  String
+  checksum    String?
+  uploadedById String?
+  uploadedBy  User?    @relation("Uploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  approvedById String?
+  approvedBy   User?   @relation("DocumentApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedAt   DateTime?
+  expiresAt    DateTime?
+  createdAt    DateTime @default(now())
+
+  downloads DocumentDownload[]
+
+  @@unique([documentId, version])
+}
+
+model DocumentAccessGrant {
+  id             String   @id @default(cuid())
+  documentId     String
+  document       Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  grantedById    String?
+  grantedBy      User?    @relation("GrantActor", fields: [grantedById], references: [id], onDelete: SetNull)
+  grantedAt      DateTime @default(now())
+
+  @@unique([documentId, organizationId])
+}
+
+model DocumentDownload {
+  id             String   @id @default(cuid())
+  versionId      String
+  version        DocumentVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  documentId     String
+  document       Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  createdAt      DateTime @default(now())
+
+  @@index([documentId, createdAt])
+}
+
+model KnowledgeSource {
+  id           String   @id @default(cuid())
+  title        String
+  category     String
+  accessLevel  String   @default("VERIFIED") // PUBLIC | VERIFIED | PARTNER | INTERNAL
+  content      String
+  sourceRef    String?
+  approved     Boolean  @default(false)
+  approvedById String?
+  approvedBy   User?    @relation("KnowledgeApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedAt   DateTime?
+  createdAt    DateTime @default(now())
+
+  @@index([approved, accessLevel])
+}
+
+model AIConversation {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title          String
+  createdAt      DateTime @default(now())
+
+  messages AIMessage[]
+
+  @@index([organizationId, createdAt])
+}
+
+model AIMessage {
+  id             String   @id @default(cuid())
+  conversationId String
+  conversation   AIConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String // user | assistant | system
+  content        String
+  citations      String? // JSON array of { title, sourceRef }
+  confidence     Float?
+  escalated      Boolean  @default(false)
+  userId         String?
+  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt      DateTime @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model Inquiry {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdById    String
+  createdBy      User     @relation("InquiryAuthor", fields: [createdById], references: [id], onDelete: Cascade)
+  subject        String
+  category       String
+  message        String
+  status         String   @default("NEW") // NEW | ASSIGNED | IN_PROGRESS | ANSWERED | CLOSED
+  priority       String   @default("NORMAL")
+  assignedToId   String?
+  assignedTo     User?    @relation("InquiryAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  answer         String?
+  answeredAt     DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  assignments InquiryAssignment[]
+  meetings    MeetingRequest[]
+
+  @@index([organizationId, status])
+  @@index([assignedToId])
+}
+
+model InquiryAssignment {
+  id           String   @id @default(cuid())
+  inquiryId    String
+  inquiry      Inquiry  @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  assignedToId String
+  assignedTo   User     @relation("AssignmentTarget", fields: [assignedToId], references: [id], onDelete: Cascade)
+  assignedById String?
+  assignedBy   User?    @relation("AssignmentActor", fields: [assignedById], references: [id], onDelete: SetNull)
+  note         String?
+  createdAt    DateTime @default(now())
+
+  @@index([inquiryId])
+}
+
+model MeetingRequest {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  inquiryId      String?
+  inquiry        Inquiry? @relation(fields: [inquiryId], references: [id], onDelete: SetNull)
+  requestedById  String
+  requestedBy    User     @relation(fields: [requestedById], references: [id], onDelete: Cascade)
+  preferredAt    DateTime
+  durationMins   Int      @default(30)
+  mode           String   @default("ONLINE")
+  status         String   @default("REQUESTED") // REQUESTED | CONFIRMED | DECLINED
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId, status])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId, readAt])
+}
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  actorId        String?
+  actor          User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorRole      String?
+  action         String
+  entity         String
+  entityId       String?
+  organizationId String?
+  meta           String?
+  ip             String?
+  createdAt      DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([organizationId, createdAt])
+}
